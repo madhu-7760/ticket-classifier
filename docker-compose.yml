@@ -1,0 +1,58 @@
+﻿version: "3.8"
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_PROVIDER_URL: ${LLM_PROVIDER_URL}
+    volumes:
+      - ./backend/app:/app/app
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build: ./backend
+    depends_on:
+      - redis
+      - backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_PROVIDER_URL: ${LLM_PROVIDER_URL}
+    command: rq worker tickets
+    volumes:
+      - ./backend/app:/app/app
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ticketdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

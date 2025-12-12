@@ -1,0 +1,12 @@
+﻿fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+pydantic
+requests
+redis
+rq
+psycopg2-binary
+python-dotenv
+pytest
+httpx
